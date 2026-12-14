@@ -1,537 +1,59 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-PT">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Maximum Carnage - Kubo Touch</title>
-    <style>
-        * { box-sizing: border-box; }
-        body, html { 
-            margin: 0; 
-            padding: 0; 
-            width: 100%; 
-            min-height: 100%; 
-            background-color: #121212; 
-            color: #fff; 
-            font-family: Arial, sans-serif; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            overflow-x: hidden; 
-        }
-        
-        header { 
-            position: absolute; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            text-align: center; 
-            padding: 15px; 
-            background: #1e1e1e; 
-            z-index: 5; 
-            border-bottom: 1px solid #2c2c2c;
-        }
-        
-        .badge { 
-            background: #333333; 
-            color: #fff; 
-            padding: 4px 12px; 
-            border-radius: 20px; 
-            font-weight: bold; 
-            font-size: 14px; 
-            border: 1px solid #555; 
-            letter-spacing: 0.5px;
-        }
-        
-        #game-card { 
-            width: 100%;
-            max-width: 440px; 
-            margin: 80px 20px 20px 20px; 
-            background: #1e1e1e; 
-            border-radius: 12px; 
-            overflow: hidden; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.7); 
-            perspective: 1000px;
-            border: 1px solid #2b2b2b;
-        }
-        
-        .cartridge-wrapper {
-            width: 100%;
-            padding: 25px 10px 15px 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transform-style: preserve-3d;
-            transition: transform 0.1s ease-out;
-            cursor: pointer;
-        }
-
-        .snes-cart-body {
-            width: 340px;
-            height: 270px;
-            position: relative;
-            transform: translateZ(20px);
-            filter: drop-shadow(0 15px 22px rgba(0,0,0,0.7));
-        }
-
-        .md-shell {
-            position: absolute; 
-            inset: 0;
-            background: linear-gradient(180deg, #3a3a41 0%, #212126 35%, #141417 100%);
-            clip-path: polygon(0 0, 100% 0, 100% 80%, 94% 100%, 6% 100%, 0 80%);
-        }
-
-        .md-shell::before {
-            content: ''; 
-            position: absolute; 
-            left: 0; 
-            right: 0; 
-            top: 0; 
-            height: 3px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-        }
-
-        .md-ridges {
-            position: absolute; 
-            left: 26px; 
-            right: 26px; 
-            top: 14px;
-            display: flex; 
-            flex-direction: column; 
-            gap: 5px;
-        }
-
-        .md-ridges i {
-            display: block; 
-            height: 3px; 
-            background: #08080a;
-            border-bottom: 1px solid #46464e; 
-            border-radius: 2px;
-        }
-
-        /* Rótulo estilizado do Maximum Carnage (Cartucho Vermelho/Preto) */
-        .cart-label-box {
-            position: absolute; 
-            left: 34px; 
-            right: 34px; 
-            top: 58px; 
-            height: 170px;
-            background: radial-gradient(circle at 50% 35%, #d90429 0%, #7a0014 65%, #1a0004 100%);
-            border-radius: 6px;
-            border: 2px solid #0a0a0c;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: inset 0 0 25px rgba(0,0,0,0.85);
-        }
-
-        /* Reflexo dinâmico 3D no rótulo */
-        .cart-gloss {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 55%);
-            pointer-events: none;
-            z-index: 3;
-        }
-
-        .label-top-stripe {
-            background: #000;
-            color: #fff;
-            font-size: 9px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            padding: 4px 10px;
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 2px solid #ff2a4b;
-            z-index: 2;
-        }
-
-        .label-art {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 8px;
-            position: relative;
-            z-index: 2;
-        }
-
-        /* Teia / simbionte estilizado em CSS */
-        .label-art::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 14px, rgba(0,0,0,0.25) 15px, transparent 16px);
-            pointer-events: none;
-        }
-
-        .marvel-tag {
-            background: #e62429;
-            color: #fff;
-            font-size: 9px;
-            font-weight: 900;
-            padding: 1px 6px;
-            letter-spacing: 1px;
-            border: 1px solid #fff;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-        }
-
-        .game-logo-title {
-            font-size: 23px;
-            font-weight: 900;
-            font-style: italic;
-            line-height: 0.95;
-            color: #fff;
-            text-transform: uppercase;
-            text-shadow: 0 3px 0 #000, 0 0 12px rgba(0,0,0,0.9);
-            letter-spacing: -0.5px;
-        }
-
-        .game-logo-title span {
-            display: block;
-            color: #ffcc00;
-            font-size: 26px;
-        }
-
-        .label-bottom-bar {
-            background: rgba(0, 0, 0, 0.85);
-            padding: 4px 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 8px;
-            color: #ccc;
-            z-index: 2;
-        }
-
-        .card-info {
-            padding: 10px 24px 24px 24px;
-            text-align: center;
-        }
-
-        .game-title {
-            margin: 0 0 6px 0;
-            font-size: 22px;
-            font-weight: bold;
-            color: #fff;
-        }
-
-        .game-subtitle {
-            margin: 0 0 18px 0;
-            font-size: 13px;
-            color: #9e9e9e;
-        }
-
-        .play-btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #d90429 0%, #9e001c 100%);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(217, 4, 41, 0.4);
-            transition: transform 0.15s, filter 0.15s;
-        }
-
-        .play-btn:hover {
-            filter: brightness(1.1);
-        }
-
-        .play-btn:active {
-            transform: scale(0.98);
-        }
-
-        /* Tela do VDP / Inspector integrada ao abrir */
-        #emulator-screen {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: #000;
-            z-index: 50;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        #emulator-screen.active {
-            display: flex;
-        }
-
-        .vdp-container {
-            width: 100%;
-            max-width: 640px;
-            background: #1a1a1f;
-            border: 1px solid #333;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.9);
-        }
-
-        .vdp-header {
-            background: #222;
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            color: #bbb;
-            border-bottom: 1px solid #333;
-        }
-
-        canvas {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            display: block;
-            background: #000;
-            image-rendering: pixelated;
-        }
-
-        .vdp-controls {
-            display: flex;
-            gap: 8px;
-            padding: 12px;
-            background: #18181c;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .vdp-btn {
-            background: #2b2b33;
-            color: #fff;
-            border: 1px solid #444;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .vdp-btn.active {
-            background: #d90429;
-            border-color: #ff4d6d;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maximum Carnage — Mega Drive</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b0d12;
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 16px;
+      background: #141822;
+      border-bottom: 1px solid #262c3d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #game-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
 </head>
 <body>
+  <header>
+    <strong>Maximum Carnage (Mega Drive / Genesis)</strong>
+    <span style="font-size: 0.85rem; opacity: 0.75;">Requer ficheiro ROM válido</span>
+  </header>
 
-    <header>
-        <span class="badge">SEGA MEGA DRIVE</span>
-    </header>
+  <main id="game-wrap">
+    <div id="game"></div>
+  </main>
 
-    <div id="game-card">
-        <div class="cartridge-wrapper" id="cartWrapper" onclick="openInspector()">
-            <div class="snes-cart-body">
-                <div class="md-shell"></div>
-                <div class="md-ridges">
-                    <i></i><i></i><i></i><i></i>
-                </div>
-                <div class="cart-label-box">
-                    <div class="cart-gloss" id="cartGloss"></div>
-                    <div class="label-top-stripe">
-                        <span>GENESIS / MEGA DRIVE</span>
-                        <span>16-BIT</span>
-                    </div>
-                    <div class="label-art">
-                        <div class="marvel-tag">MARVEL COMICS</div>
-                        <div class="game-logo-title">
-                            MAXIMUM
-                            <span>CARNAGE</span>
-                        </div>
-                    </div>
-                    <div class="label-bottom-bar">
-                        <span>GM T-081256-00</span>
-                        <span>LJN / ACCLAIM</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-info">
-            <h1 class="game-title">Maximum Carnage</h1>
-            <p class="game-subtitle">Spider-Man &amp; Venom • 1994 • Kubo Touch</p>
-            <button class="play-btn" onclick="openInspector()">INICIAR JOGO</button>
-        </div>
-    </div>
-
-    <!-- Tela VDP / ROM Inspector (abre ao clicar no cartucho ou em Iniciar) -->
-    <div id="emulator-screen">
-        <div class="vdp-container">
-            <div class="vdp-header">
-                <span>VDP 320×224 • GM T-081256 00 (JUE)</span>
-                <span id="palette-label">PALETA: CARNAGE</span>
-            </div>
-            <canvas id="vdpCanvas" width="320" height="224"></canvas>
-            <div class="vdp-controls">
-                <button id="btnBoot" class="vdp-btn active" onclick="setMode('boot')">TMSS BOOT</button>
-                <button id="btnTiles" class="vdp-btn" onclick="setMode('tiles')">VRAM TILES</button>
-                <button class="vdp-btn" onclick="cyclePalette()">TROCAR PALETA</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Efeito 3D de inclinação e reflexo no cartucho (padrão Kubo Touch)
-        const card = document.getElementById('game-card');
-        const wrapper = document.getElementById('cartWrapper');
-        const gloss = document.getElementById('cartGloss');
-
-        function handleTilt(x, y, rect) {
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = ((y - centerY) / centerY) * -12;
-            const rotateY = ((x - centerX) / centerX) * 12;
-
-            wrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-            const glossX = (x / rect.width) * 100;
-            const glossY = (y / rect.height) * 100;
-            gloss.style.background = `radial-gradient(circle at ${glossX}% ${glossY}%, rgba(255,255,255,0.35), transparent 60%)`;
-        }
-
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            handleTilt(e.clientX - rect.left, e.clientY - rect.top, rect);
-        });
-
-        card.addEventListener('mouseleave', () => {
-            wrapper.style.transform = 'rotateX(0deg) rotateY(0deg)';
-            gloss.style.background = 'linear-gradient(125deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 55%)';
-        });
-
-        card.addEventListener('touchmove', (e) => {
-            const touch = e.touches[0];
-            const rect = card.getBoundingClientRect();
-            handleTilt(touch.clientX - rect.left, touch.clientY - rect.top, rect);
-        }, { passive: true });
-
-        card.addEventListener('touchend', () => {
-            wrapper.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        });
-
-        // Lógica do Canvas VDP
-        const canvas = document.getElementById('vdpCanvas');
-        const ctx = canvas.getContext('2d');
-        let currentMode = 'boot';
-        let paletteIndex = 0;
-        let frame = 0;
-        let running = false;
-
-        const palettes = [
-            { name: 'CARNAGE', colors: ['#000000', '#4a000d', '#9e001c', '#d90429', '#ff4d6d', '#ffffff', '#2b2d42', '#8d99ae'] },
-            { name: 'SPIDER-MAN', colors: ['#000814', '#001d3d', '#003566', '#d90429', '#ef233c', '#ffffff', '#ffd60a', '#4cc9f0'] },
-            { name: 'VENOM', colors: ['#000000', '#121216', '#25252e', '#3f3f4e', '#6c6c80', '#ffffff', '#7209b7', '#4361ee'] }
-        ];
-
-        const sampleData = "SEGA GENESIS (C)T-81 1994.AUG MAXIMUM CARNAGE GM T-081256 00 JUE 33333 >cc 8` >c c> 6f ~`~c c> >c`~cc> ?c ffffff< ccc66 kkkkk";
-
-        function openInspector() {
-            document.getElementById('emulator-screen').classList.add('active');
-            if (!running) {
-                running = true;
-                frame = 0;
-                loop();
-            }
-        }
-
-        function setMode(mode) {
-            currentMode = mode;
-            document.getElementById('btnBoot').classList.toggle('active', mode === 'boot');
-            document.getElementById('btnTiles').classList.toggle('active', mode === 'tiles');
-        }
-
-        function cyclePalette() {
-            paletteIndex = (paletteIndex + 1) % palettes.length;
-            document.getElementById('palette-label').innerText = `PALETA: ${palettes[paletteIndex].name}`;
-        }
-
-        function drawTMSSBoot() {
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 9px monospace';
-            ctx.textAlign = 'center';
-
-            if (frame < 110) {
-                ctx.fillText('PRODUCED BY OR', 160, 96);
-                ctx.fillText('UNDER LICENSE FROM', 160, 112);
-                ctx.fillText('SEGA ENTERPRISES LTD.', 160, 128);
-            } else {
-                const pal = palettes[paletteIndex];
-                ctx.fillStyle = pal.colors[1];
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                ctx.strokeStyle = pal.colors[3];
-                ctx.lineWidth = 2;
-                for (let i = 0; i < 320; i += 32) {
-                    ctx.beginPath();
-                    ctx.moveTo(i, 0);
-                    ctx.lineTo(160 + Math.sin(frame * 0.03 + i) * 40, 112);
-                    ctx.stroke();
-                }
-
-                ctx.fillStyle = '#000000';
-                ctx.font = 'bold 20px Arial, sans-serif';
-                ctx.fillText('MAXIMUM', 162, 102);
-                ctx.fillText('CARNAGE', 162, 126);
-
-                ctx.fillStyle = pal.colors[3];
-                ctx.fillText('MAXIMUM', 160, 100);
-                ctx.fillText('CARNAGE', 160, 124);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 10px monospace';
-                if (Math.floor(frame / 30) % 2 === 0) {
-                    ctx.fillText('PRESS START BUTTON', 160, 175);
-                }
-                ctx.fillText('(C) 1994 LJN / MARVEL', 160, 205);
-            }
-        }
-
-        function drawVRAMTiles() {
-            const pal = palettes[paletteIndex].colors;
-            ctx.fillStyle = pal[0];
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const cols = 40;
-            const rows = 28;
-            let charIdx = Math.floor(frame / 4) % sampleData.length;
-
-            for (let ty = 0; ty < rows; ty++) {
-                for (let tx = 0; tx < cols; tx++) {
-                    const code = sampleData.charCodeAt(charIdx % sampleData.length);
-                    charIdx++;
-                    for (let py = 0; py < 8; py++) {
-                        for (let px = 0; px < 8; px++) {
-                            const bitShift = (px + py) % 8;
-                            const colorIdx = ((code >> bitShift) ^ (tx + ty)) & 0x07;
-                            ctx.fillStyle = pal[colorIdx];
-                            ctx.fillRect(tx * 8 + px, ty * 8 + py, 1, 1);
-                        }
-                    }
-                }
-            }
-        }
-
-        function loop() {
-            if (!running) return;
-            frame++;
-            if (currentMode === 'boot') {
-                drawTMSSBoot();
-            } else {
-                drawVRAMTiles();
-            }
-            requestAnimationFrame(loop);
-        }
-    </script>
+  <script>
+    window.EJS_player = "#game";
+    window.EJS_core = "segaMD";
+    window.EJS_gameName = "Maximum Carnage";
+    window.EJS_gameUrl = "./roms/maximum-carnage.md"; // Substitua pelo caminho real da ROM
+    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+    window.EJS_startOnLoaded = true;
+  </script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>
