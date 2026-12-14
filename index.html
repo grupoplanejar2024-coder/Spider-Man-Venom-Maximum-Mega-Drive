@@ -173,7 +173,8 @@
     <div class="cover-wrapper">
       <div class="cover-card" id="coverCard">
         <img
-          src="./546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1_2.jpg"
+          id="coverImg"
+          src="./546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1.jpg"
           alt="Spider-Man & Venom: Maximum Carnage"
         />
         <div class="cover-gloss" id="coverGloss"></div>
@@ -194,11 +195,24 @@
   </div>
 
   <script>
-    // Nome exato do ficheiro da ROM no repositório (ajuste se renomear)
     const ROM_CANDIDATES = [
       "./Spider-Man_And_Venom._Maximum_Carnage.bin",
       "./Spider-Man and Venom - Maximum Carnage (USA).md"
     ];
+
+    const COVER_CANDIDATES = [
+      "./546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1.jpg",
+      "./546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1_2.jpg"
+    ];
+
+    const coverImg = document.getElementById("coverImg");
+    let coverIdx = 0;
+    coverImg.addEventListener("error", () => {
+      coverIdx += 1;
+      if (coverIdx < COVER_CANDIDATES.length) {
+        coverImg.src = COVER_CANDIDATES[coverIdx];
+      }
+    });
 
     const card = document.getElementById("coverCard");
     const gloss = document.getElementById("coverGloss");
