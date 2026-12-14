@@ -181,7 +181,7 @@
   </div>
 
   <script>
-    const ROM_FILE = "./Spider-Man and Venom - Maximum Carnage (USA, Europe).md";
+    const ROM_FILE = "./Spider-Man_And_Venom._Maximum_Carnage.bin";
     const btnStart = document.getElementById("btn-start");
     const btnExit = document.getElementById("btn-exit");
     const menuScreen = document.getElementById("menu-screen");
@@ -212,9 +212,7 @@
         } else if (el.webkitRequestFullscreen) {
           await el.webkitRequestFullscreen();
         }
-      } catch (_) {
-        // Alguns navegadores móveis bloqueiam fullscreen sem gesto direto ou já estão em modo app
-      }
+      } catch (_) {}
     }
 
     async function startEmulator() {
