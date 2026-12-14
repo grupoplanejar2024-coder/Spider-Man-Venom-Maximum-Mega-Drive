@@ -3,216 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Maximum Carnage — Kubo Touch</title>
+  <title>Spider-Man & Venom: Maximum Carnage — Kubo Touch</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    :root {
+      --bg-color: #09090d;
+      --card-bg: #13131c;
+      --accent-red: #e6192e;
+      --accent-dark: #3a0810;
+      --text-main: #f4f4f8;
+      --text-muted: #9898a8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body, html {
       width: 100%;
       height: 100%;
-      background: #09090d;
-      color: #f4f4f6;
-      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
-    .launcher {
-      width: min(92vw, 380px);
-      perspective: 900px;
-    }
-    .card {
-      background: linear-gradient(160deg, #181822 0%, #0e0e14 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease-out;
-      position: relative;
-      overflow: hidden;
-    }
-    .gloss {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      background: radial-gradient(
-        circle at var(--mx, 50%) var(--my, 20%),
-        rgba(255, 255, 255, 0.25),
-        transparent 55%
-      );
-    }
-    .cover-wrap {
+
+    /* Tela Inicial / Launcher */
+    #launcher-screen {
       width: 100%;
-      aspect-ratio: 3 / 4;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 25%, #2a0a12 0%, var(--bg-color) 70%);
+      transition: opacity 0.4s ease;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      background: rgba(230, 25, 46, 0.12);
+      border: 1px solid rgba(230, 25, 46, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+
+    /* Card 3D Interativo da Capa */
+    .cover-wrapper {
+      perspective: 1000px;
+      margin-bottom: 24px;
+    }
+
+    .cover-card {
+      position: relative;
+      width: 220px;
+      height: 305px;
       border-radius: 14px;
       overflow: hidden;
-      background: #14141d;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 14px;
-      position: relative;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(230, 25, 46, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      cursor: pointer;
     }
-    .cover-img {
+
+    .cover-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .btn {
-      width: 100%;
-      padding: 15px 18px;
-      border: 0;
-      border-radius: 14px;
-      background: #e11d48;
-      color: #fff;
-      font-size: 15px;
+
+    .cover-gloss {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0) 50%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .game-info {
+      text-align: center;
+      max-width: 320px;
+      margin-bottom: 26px;
+    }
+
+    .game-console {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .game-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    .play-btn {
+      width: 100%;
+      max-width: 260px;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff1e38 0%, #b80d20 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       cursor: pointer;
+      box-shadow: 0 10px 28px rgba(230, 25, 46, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: wait;
+
+    .play-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 5px 15px rgba(230, 25, 46, 0.35);
     }
-    .btn:active { transform: scale(0.98); }
-    .status {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #fda4af;
-      text-align: center;
-      min-height: 16px;
-      line-height: 1.35;
-    }
-    #stage {
+
+    /* Container do Emulador em Tela Cheia */
+    #emulator-screen {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       background: #000;
-      z-index: 10;
+      z-index: 9999;
     }
-    #game { width: 100%; height: 100%; }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
   </style>
 </head>
 <body>
-  <main class="launcher" id="launcher">
-    <section class="card" id="card">
-      <div class="gloss"></div>
-      <div class="cover-wrap">
-        <img
-          id="coverImg"
-          class="cover-img"
-          src="./capa.jpg"
-          alt="Capa Spider-Man & Venom: Maximum Carnage"
-        />
-      </div>
-      <button class="btn" id="playBtn" type="button">Iniciar Jogo</button>
-      <p class="status" id="status"></p>
-    </section>
-  </main>
 
-  <div id="stage">
+  <!-- Tela Launcher -->
+  <div id="launcher-screen">
+    <div class="brand-badge">Kubo Touch</div>
+
+    <div class="cover-wrapper">
+      <div class="cover-card" id="coverCard">
+        <img
+          src="546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1_2.jpg"
+          alt="Spider-Man & Venom: Maximum Carnage"
+        />
+        <div class="cover-gloss" id="coverGloss"></div>
+      </div>
+    </div>
+
+    <div class="game-info">
+      <div class="game-console">SEGA Mega Drive • 1994</div>
+      <h1 class="game-title">Spider-Man &amp; Venom: Maximum Carnage</h1>
+    </div>
+
+    <button class="play-btn" id="startBtn">Jogar Agora</button>
+  </div>
+
+  <!-- Tela do Emulador -->
+  <div id="emulator-screen">
     <div id="game"></div>
   </div>
 
   <script>
-    const ROM_CANDIDATES = [
-      './maximum-carnage.bin',
-      './maximum-carnage.md',
-      './Spider-Man_And_Venom._Maximum_Carnage.bin'
-    ];
+    // Efeito 3D e reflexo na capa
+    const card = document.getElementById("coverCard");
+    const gloss = document.getElementById("coverGloss");
 
-    const FALLBACK_COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
-        <defs>
-          <radialGradient id="g" cx="50%" cy="28%" r="65%">
-            <stop offset="0%" stop-color="#e11d48" stop-opacity="0.7"/>
-            <stop offset="55%" stop-color="#2a0c16" stop-opacity="0.95"/>
-            <stop offset="100%" stop-color="#0b0b10"/>
-          </radialGradient>
-        </defs>
-        <rect width="600" height="800" fill="url(#g)"/>
-        <text x="300" y="330" fill="#fda4af" font-family="system-ui,sans-serif" font-size="22" font-weight="700" letter-spacing="5" text-anchor="middle">MEGA DRIVE</text>
-        <text x="300" y="395" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="900" text-anchor="middle">MAXIMUM</text>
-        <text x="300" y="450" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="900" text-anchor="middle">CARNAGE</text>
-        <text x="300" y="510" fill="#d4d4d8" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">KUBO TOUCH</text>
-      </svg>
-    `);
+    function handleTilt(clientX, clientY) {
+      const rect = card.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
 
-    const coverImg = document.getElementById('coverImg');
-    coverImg.addEventListener('error', () => {
-      if (coverImg.src !== FALLBACK_COVER) {
-        coverImg.src = FALLBACK_COVER;
-      }
-    }, { once: true });
+      const rotateX = ((y - centerY) / centerY) * -12;
+      const rotateY = ((x - centerX) / centerX) * 12;
 
-    const card = document.getElementById('card');
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - y) * 16;
-      const ry = (x - 0.5) * 16;
-      card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-      card.style.setProperty('--mx', '50%');
-      card.style.setProperty('--my', '20%');
-    });
-
-    async function resolveRomUrl() {
-      for (const candidate of ROM_CANDIDATES) {
-        try {
-          const res = await fetch(candidate, { cache: 'no-store' });
-          if (res.ok) {
-            return candidate;
-          }
-        } catch (_) {
-          // tenta próximo candidato
-        }
-      }
-      return null;
+      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+      gloss.style.opacity = "1";
+      gloss.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.35), transparent 65%)`;
     }
 
-    const playBtn = document.getElementById('playBtn');
-    const statusEl = document.getElementById('status');
+    function resetTilt() {
+      card.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+      gloss.style.opacity = "0";
+    }
 
-    playBtn.addEventListener('click', async () => {
-      playBtn.disabled = true;
-      statusEl.textContent = 'Verificando ROM...';
+    card.addEventListener("mousemove", (e) => handleTilt(e.clientX, e.clientY));
+    card.addEventListener("mouseleave", resetTilt);
 
-      const romUrl = await resolveRomUrl();
-      if (!romUrl) {
-        playBtn.disabled = false;
-        statusEl.textContent = 'ROM não encontrada no GitHub Pages. Envie maximum-carnage.bin na raiz.';
-        return;
+    card.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        handleTilt(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    card.addEventListener("touchend", resetTilt);
+
+    // Inicialização do EmulatorJS
+    function startGame() {
+      const launcher = document.getElementById("launcher-screen");
+      const emuScreen = document.getElementById("emulator-screen");
+
+      launcher.style.display = "none";
+      emuScreen.style.display = "block";
+
+      // Tenta entrar em tela cheia no celular
+      if (emuScreen.requestFullscreen) {
+        emuScreen.requestFullscreen().catch(() => {});
+      } else if (emuScreen.webkitRequestFullscreen) {
+        emuScreen.webkitRequestFullscreen();
       }
 
-      document.getElementById('launcher').style.display = 'none';
-      document.getElementById('stage').style.display = 'block';
-
-      window.EJS_player = '#game';
-      window.EJS_core = 'segaMD';
-      window.EJS_gameName = 'Maximum Carnage';
-      window.EJS_gameUrl = romUrl;
-      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_player = "#game";
+      window.EJS_core = "segaMD";
+      window.EJS_gameName = "Spider-Man and Venom - Maximum Carnage";
+      // Ajuste o nome exato do arquivo da ROM (.md / .bin / .gen / .zip) na mesma pasta do index.html:
+      window.EJS_gameUrl = "Spider-Man and Venom - Maximum Carnage (USA).md";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_language = "pt-BR";
       window.EJS_startOnLoaded = true;
-      window.EJS_VirtualGamepadSettings = { enabled: true };
+      window.EJS_color = "#e6192e";
 
-      const script = document.createElement('script');
-      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-      script.onerror = () => {
-        document.getElementById('stage').style.display = 'none';
-        document.getElementById('launcher').style.display = 'flex';
-        playBtn.disabled = false;
-        statusEl.textContent = 'Falha ao carregar o EmulatorJS (CDN bloqueada ou sem conexão).';
-      };
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
       document.body.appendChild(script);
-    });
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    card.addEventListener("click", startGame);
   </script>
 </body>
 </html>
