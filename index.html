@@ -34,7 +34,6 @@
       justify-content: center;
     }
 
-    /* Tela Inicial / Launcher */
     #launcher-screen {
       width: 100%;
       height: 100%;
@@ -60,7 +59,6 @@
       margin-bottom: 22px;
     }
 
-    /* Card 3D Interativo da Capa */
     .cover-wrapper {
       perspective: 1000px;
       margin-bottom: 24px;
@@ -143,7 +141,14 @@
       box-shadow: 0 5px 15px rgba(230, 25, 46, 0.35);
     }
 
-    /* Container do Emulador em Tela Cheia */
+    .status-msg {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
     #emulator-screen {
       display: none;
       position: fixed;
@@ -162,14 +167,13 @@
 </head>
 <body>
 
-  <!-- Tela Launcher -->
   <div id="launcher-screen">
     <div class="brand-badge">Kubo Touch</div>
 
     <div class="cover-wrapper">
       <div class="cover-card" id="coverCard">
         <img
-          src="546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1_2.jpg"
+          src="./546-spider-man-and-venom-maximum-carnage-mega-drive-capa-1_2.jpg"
           alt="Spider-Man & Venom: Maximum Carnage"
         />
         <div class="cover-gloss" id="coverGloss"></div>
@@ -182,17 +186,24 @@
     </div>
 
     <button class="play-btn" id="startBtn">Jogar Agora</button>
+    <div class="status-msg" id="statusMsg"></div>
   </div>
 
-  <!-- Tela do Emulador -->
   <div id="emulator-screen">
     <div id="game"></div>
   </div>
 
   <script>
-    // Efeito 3D e reflexo na capa
+    // Nome exato do ficheiro da ROM no repositório (ajuste se renomear)
+    const ROM_CANDIDATES = [
+      "./Spider-Man_And_Venom._Maximum_Carnage.bin",
+      "./Spider-Man and Venom - Maximum Carnage (USA).md"
+    ];
+
     const card = document.getElementById("coverCard");
     const gloss = document.getElementById("coverGloss");
+    const statusMsg = document.getElementById("statusMsg");
+    let starting = false;
 
     function handleTilt(clientX, clientY) {
       const rect = card.getBoundingClientRect();
@@ -216,7 +227,6 @@
 
     card.addEventListener("mousemove", (e) => handleTilt(e.clientX, e.clientY));
     card.addEventListener("mouseleave", resetTilt);
-
     card.addEventListener("touchmove", (e) => {
       if (e.touches.length > 0) {
         handleTilt(e.touches[0].clientX, e.touches[0].clientY);
@@ -224,15 +234,29 @@
     }, { passive: true });
     card.addEventListener("touchend", resetTilt);
 
-    // Inicialização do EmulatorJS
-    function startGame() {
+    async function resolveRomUrl() {
+      for (const candidate of ROM_CANDIDATES) {
+        try {
+          const resp = await fetch(candidate, { method: "HEAD", cache: "no-store" });
+          if (resp.ok) return candidate;
+        } catch (_) {}
+      }
+      return ROM_CANDIDATES[0];
+    }
+
+    async function startGame() {
+      if (starting) return;
+      starting = true;
+      statusMsg.textContent = "A verificar ROM...";
+
+      const romUrl = await resolveRomUrl();
+
       const launcher = document.getElementById("launcher-screen");
       const emuScreen = document.getElementById("emulator-screen");
 
       launcher.style.display = "none";
       emuScreen.style.display = "block";
 
-      // Tenta entrar em tela cheia no celular
       if (emuScreen.requestFullscreen) {
         emuScreen.requestFullscreen().catch(() => {});
       } else if (emuScreen.webkitRequestFullscreen) {
@@ -242,15 +266,20 @@
       window.EJS_player = "#game";
       window.EJS_core = "segaMD";
       window.EJS_gameName = "Spider-Man and Venom - Maximum Carnage";
-      // Ajuste o nome exato do arquivo da ROM (.md / .bin / .gen / .zip) na mesma pasta do index.html:
-      window.EJS_gameUrl = "Spider-Man and Venom - Maximum Carnage (USA).md";
+      window.EJS_gameUrl = `${romUrl}?v=${Date.now()}`;
       window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
       window.EJS_language = "pt-BR";
       window.EJS_startOnLoaded = true;
       window.EJS_color = "#e6192e";
 
       const script = document.createElement("script");
-      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.src = `https://cdn.emulatorjs.org/stable/data/loader.js?v=${Date.now()}`;
+      script.onerror = () => {
+        emuScreen.style.display = "none";
+        launcher.style.display = "flex";
+        starting = false;
+        statusMsg.textContent = "Falha ao carregar o EmulatorJS (verifique rede/bloqueadores).";
+      };
       document.body.appendChild(script);
     }
 
