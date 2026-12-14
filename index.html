@@ -3,43 +3,357 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Spider-Man & Venom: Maximum Carnage — Mega Drive</title>
+  <title>Kubo Touch — Sonic Edition Launcher</title>
   <style>
+    :root {
+      --sonic-blue: #0e6fff;
+      --sonic-cyan: #24d2ff;
+      --sonic-gold: #ffd43b;
+      --bg-dark: #070b14;
+      --card-bg: #0e172a;
+      --text-main: #f4f8ff;
+      --text-muted: #9fb3d9;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(36, 210, 255, 0.28), transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(14, 111, 255, 0.22), transparent 50%),
+        var(--bg-dark);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .stage {
       width: 100%;
-      height: 100%;
-      background: #0b0d12;
-      color: #f4f6fb;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 420px;
+      perspective: 1100px;
+    }
+
+    .launcher-card {
+      position: relative;
+      background: linear-gradient(165deg, #132344 0%, var(--card-bg) 55%, #09101f 100%);
+      border: 1px solid rgba(36, 210, 255, 0.28);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
       overflow: hidden;
     }
+
+    .gloss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 20%),
+        rgba(255, 255, 255, 0.22),
+        transparent 45%
+      );
+      opacity: 0.85;
+      z-index: 4;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(14, 111, 255, 0.22);
+      border: 1px solid rgba(36, 210, 255, 0.35);
+      color: var(--sonic-cyan);
+    }
+
+    .pill.gold {
+      background: rgba(255, 212, 59, 0.14);
+      border-color: rgba(255, 212, 59, 0.4);
+      color: var(--sonic-gold);
+    }
+
+    .cover-box {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--sonic-blue), #062566);
+      border: 2px solid rgba(255, 212, 59, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+      margin-bottom: 18px;
+      z-index: 3;
+    }
+
+    .cover-rings {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 18px solid rgba(255, 212, 59, 0.22);
+      top: -55px;
+      right: -55px;
+      box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.08);
+    }
+
+    .cover-title {
+      position: relative;
+      z-index: 2;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+      font-style: italic;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .cover-sub {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--sonic-gold);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .meta-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .btn-play, .file-label {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-play {
+      background: linear-gradient(90deg, var(--sonic-blue), var(--sonic-cyan));
+      color: #041024;
+      box-shadow: 0 10px 28px rgba(14, 111, 255, 0.45);
+    }
+
+    .file-label {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 212, 59, 0.45);
+      color: var(--sonic-gold);
+      font-size: 13px;
+    }
+
+    .btn-play:active, .file-label:active {
+      transform: scale(0.98);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      position: relative;
+      z-index: 5;
+    }
+
+    #emu-wrap {
+      display: none;
+      margin-top: 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(36, 210, 255, 0.35);
+      background: #000;
+      position: relative;
+      z-index: 5;
+    }
+
     #game {
       width: 100%;
-      height: 100%;
+      aspect-ratio: 4 / 3;
     }
   </style>
 </head>
 <body>
-  <div id="game"></div>
+  <main class="stage">
+    <section class="launcher-card" id="card">
+      <div class="gloss"></div>
+
+      <div class="badge-row">
+        <span class="pill">Sonic Model • Mega Drive</span>
+        <span class="pill gold">NFC Ready</span>
+      </div>
+
+      <div class="cover-box">
+        <div class="cover-rings"></div>
+        <div class="cover-title">Maximum Carnage</div>
+        <div class="cover-sub">Header Detectado • GM T-081256 00</div>
+      </div>
+
+      <div class="meta">
+        <div class="meta-item">
+          <div class="meta-label">Console</div>
+          <div class="meta-value">SEGA Genesis</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Data / ID</div>
+          <div class="meta-value">1994.AUG • T-81</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-play" id="btnStart" type="button">Iniciar EmulatorJS</button>
+        <label class="file-label" for="romInput">Carregar ROM (.md / .bin) local</label>
+        <input id="romInput" type="file" accept=".md,.bin,.gen,.smd" />
+      </div>
+
+      <div class="status" id="status">
+        O texto colado não contém um binário válido para emulação. Selecione o arquivo real da ROM acima ou aponte <code>EJS_gameUrl</code> para uma ROM hospedada.
+      </div>
+
+      <div id="emu-wrap">
+        <div id="game"></div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    window.EJS_player = "#game";
-    window.EJS_core = "segaMD";
-    window.EJS_gameName = "Spider-Man & Venom: Maximum Carnage";
-    window.EJS_color = "#dc2626";
-    window.EJS_startOnLoaded = true;
-    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+    const card = document.getElementById("card");
+    const statusEl = document.getElementById("status");
+    const romInput = document.getElementById("romInput");
+    const btnStart = document.getElementById("btnStart");
+    const emuWrap = document.getElementById("emu-wrap");
 
-    // IMPORTANTE: renomeie o ficheiro .bin no GitHub para "maximum-carnage.bin"
-    // (ou substitua abaixo pelo nome exato do ficheiro na raiz do repositório)
-    window.EJS_gameUrl = "./maximum-carnage.bin";
+    let uploadedRomUrl = null;
+
+    // Tilt 3D + reflexo dinâmico
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotY = (x - 0.5) * 16;
+      const rotX = (0.5 - y) * 16;
+
+      card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      card.style.setProperty("--mx", "50%");
+      card.style.setProperty("--my", "20%");
+    });
+
+    romInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (uploadedRomUrl) URL.revokeObjectURL(uploadedRomUrl);
+      uploadedRomUrl = URL.createObjectURL(file);
+      statusEl.textContent = `ROM carregada: ${file.name}. Toque em "Iniciar EmulatorJS".`;
+    });
+
+    function mountEmulator(romUrl) {
+      emuWrap.style.display = "block";
+      document.getElementById("game").innerHTML = "";
+
+      window.EJS_player = "#game";
+      window.EJS_core = "segaMD";
+      window.EJS_gameName = "Maximum Carnage";
+      window.EJS_color = "#0e6fff";
+      window.EJS_startOnLoaded = true;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_gameUrl = romUrl;
+
+      const oldScript = document.getElementById("ejs-loader");
+      if (oldScript) oldScript.remove();
+
+      const script = document.createElement("script");
+      script.id = "ejs-loader";
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      document.body.appendChild(script);
+    }
+
+    btnStart.addEventListener("click", () => {
+      // Substitua pela URL da sua ROM (ex.: "./roms/maximum-carnage.md") se não usar o seletor local
+      const fallbackUrl = "";
+      const targetUrl = uploadedRomUrl || fallbackUrl;
+
+      if (!targetUrl) {
+        statusEl.textContent = "Nenhuma ROM binária selecionada ainda. Use o botão de carregar .md/.bin local.";
+        return;
+      }
+
+      statusEl.textContent = "Inicializando núcleo Sega Mega Drive (EmulatorJS)...";
+      mountEmulator(targetUrl);
+    });
   </script>
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>
