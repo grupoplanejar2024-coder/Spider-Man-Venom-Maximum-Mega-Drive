@@ -50,7 +50,7 @@
       overflow: hidden;
       background: #14141d;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       position: relative;
     }
     .cover-img {
@@ -72,7 +72,19 @@
       text-transform: uppercase;
       cursor: pointer;
     }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
     .btn:active { transform: scale(0.98); }
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fda4af;
+      text-align: center;
+      min-height: 16px;
+      line-height: 1.35;
+    }
     #stage {
       display: none;
       position: fixed;
@@ -88,9 +100,15 @@
     <section class="card" id="card">
       <div class="gloss"></div>
       <div class="cover-wrap">
-        <img class="cover-img" src="./capa.jpg" alt="Capa Spider-Man & Venom: Maximum Carnage" />
+        <img
+          id="coverImg"
+          class="cover-img"
+          src="./capa.jpg"
+          alt="Capa Spider-Man & Venom: Maximum Carnage"
+        />
       </div>
       <button class="btn" id="playBtn" type="button">Iniciar Jogo</button>
+      <p class="status" id="status"></p>
     </section>
   </main>
 
@@ -99,7 +117,35 @@
   </div>
 
   <script>
-    const ROM_URL = './maximum-carnage.bin';
+    const ROM_CANDIDATES = [
+      './maximum-carnage.bin',
+      './maximum-carnage.md',
+      './Spider-Man_And_Venom._Maximum_Carnage.bin'
+    ];
+
+    const FALLBACK_COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="28%" r="65%">
+            <stop offset="0%" stop-color="#e11d48" stop-opacity="0.7"/>
+            <stop offset="55%" stop-color="#2a0c16" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#0b0b10"/>
+          </radialGradient>
+        </defs>
+        <rect width="600" height="800" fill="url(#g)"/>
+        <text x="300" y="330" fill="#fda4af" font-family="system-ui,sans-serif" font-size="22" font-weight="700" letter-spacing="5" text-anchor="middle">MEGA DRIVE</text>
+        <text x="300" y="395" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="900" text-anchor="middle">MAXIMUM</text>
+        <text x="300" y="450" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="900" text-anchor="middle">CARNAGE</text>
+        <text x="300" y="510" fill="#d4d4d8" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">KUBO TOUCH</text>
+      </svg>
+    `);
+
+    const coverImg = document.getElementById('coverImg');
+    coverImg.addEventListener('error', () => {
+      if (coverImg.src !== FALLBACK_COVER) {
+        coverImg.src = FALLBACK_COVER;
+      }
+    }, { once: true });
 
     const card = document.getElementById('card');
     card.addEventListener('pointermove', (e) => {
@@ -118,20 +164,53 @@
       card.style.setProperty('--my', '20%');
     });
 
-    document.getElementById('playBtn').addEventListener('click', () => {
+    async function resolveRomUrl() {
+      for (const candidate of ROM_CANDIDATES) {
+        try {
+          const res = await fetch(candidate, { cache: 'no-store' });
+          if (res.ok) {
+            return candidate;
+          }
+        } catch (_) {
+          // tenta próximo candidato
+        }
+      }
+      return null;
+    }
+
+    const playBtn = document.getElementById('playBtn');
+    const statusEl = document.getElementById('status');
+
+    playBtn.addEventListener('click', async () => {
+      playBtn.disabled = true;
+      statusEl.textContent = 'Verificando ROM...';
+
+      const romUrl = await resolveRomUrl();
+      if (!romUrl) {
+        playBtn.disabled = false;
+        statusEl.textContent = 'ROM não encontrada no GitHub Pages. Envie maximum-carnage.bin na raiz.';
+        return;
+      }
+
       document.getElementById('launcher').style.display = 'none';
       document.getElementById('stage').style.display = 'block';
 
       window.EJS_player = '#game';
       window.EJS_core = 'segaMD';
       window.EJS_gameName = 'Maximum Carnage';
-      window.EJS_gameUrl = ROM_URL;
+      window.EJS_gameUrl = romUrl;
       window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
       window.EJS_startOnLoaded = true;
       window.EJS_VirtualGamepadSettings = { enabled: true };
 
       const script = document.createElement('script');
       script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      script.onerror = () => {
+        document.getElementById('stage').style.display = 'none';
+        document.getElementById('launcher').style.display = 'flex';
+        playBtn.disabled = false;
+        statusEl.textContent = 'Falha ao carregar o EmulatorJS (CDN bloqueada ou sem conexão).';
+      };
       document.body.appendChild(script);
     });
   </script>
