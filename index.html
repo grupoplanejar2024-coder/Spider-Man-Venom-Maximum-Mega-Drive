@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEGA Mega Drive ROM Inspector - Maximum Carnage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+        :root {
+            --bg-console: #141418;
+            --sega-blue: #0060a8;
+            --carnage-red: #d90429;
+            --carnage-dark: #4a000d;
+            --crt-green: #33ff33;
+            --text-light: #e0e0e0;
+            --panel-bg: #1f1f26;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-console);
+            color: var(--text-light);
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(circle at 50% 0%, #2a080d 0%, #141418 70%);
+        }
+
+        /* Efeito Scanlines CRT */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 4px solid var(--carnage-red);
+            padding-bottom: 15px;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        .sega-badge {
+            display: inline-block;
+            background: var(--sega-blue);
+            color: #fff;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.7rem;
+            padding: 6px 12px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            border: 2px solid #fff;
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--carnage-red);
+            text-shadow: 3px 3px 0px #000, -1px -1px 0px #fff;
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 3px solid #3a3a48;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        .panel-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.75rem;
+            color: #ffcc00;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #444;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Tabela de Header da ROM */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #2e2e38;
+        }
+
+        .header-table td:first-child {
+            color: #888;
+            width: 45%;
+        }
+
+        .header-table td:last-child {
+            color: #fff;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Canvas VRAM / Tela */
+        .screen-wrapper {
+            position: relative;
+            background: #000;
+            border: 6px solid #2b2b33;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #2b2b36;
+            color: #fff;
+            border: 2px solid #555;
+            padding: 8px 14px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        button:hover {
+            background: var(--carnage-red);
+            border-color: #fff;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        button.active {
+            background: var(--sega-blue);
+            border-color: #fff;
+        }
+
+        /* Hex / Raw Dump Viewer */
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .hex-viewer {
+            background: #0d0d10;
+            color: #a8a8b3;
+            font-family: 'VT323', monospace;
+            font-size: 1rem;
+            height: 180px;
+            overflow-y: scroll;
+            padding: 10px;
+            border: 2px inset #333;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.3;
+        }
+
+        .highlight-sega { color: #00a8ff; font-weight: bold; }
+        .highlight-title { color: #ff3f34; font-weight: bold; }
+        .highlight-tmss { color: #0be881; }
+
+        .status-bar {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #777;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="crt-overlay"></div>
+
+<header>
+    <div class="sega-badge">SEGA MEGA DRIVE / GENESIS</div>
+    <h1>MAXIMUM CARNAGE</h1>
+    <p>ROM HEADER & VRAM TILE DECODER (16-BIT ARCHITECTURE)</p>
+</header>
+
+<div class="container">
+    <!-- Painel Esquerdo: Metadados Extraídos do Header ($000100 - $0001FF) -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>ROM HEADER ($0100)</span>
+            <span>68000 CPU</span>
+        </div>
+        <table class="header-table">
+            <tr>
+                <td>CONSOLE SYSTEM:</td>
+                <td class="highlight-sega">SEGA GENESIS</td>
+            </tr>
+            <tr>
+                <td>COPYRIGHT / DATE:</td>
+                <td>(C)T-81 1994.AUG</td>
+            </tr>
+            <tr>
+                <td>DOMESTIC TITLE:</td>
+                <td class="highlight-title">MAXIMUM CARNAGE</td>
+            </tr>
+            <tr>
+                <td>OVERSEAS TITLE:</td>
+                <td class="highlight-title">MAXIMUM CARNAGE</td>
+            </tr>
+            <tr>
+                <td>SERIAL / VERSION:</td>
+                <td>GM T-081256 00</td>
+            </tr>
+            <tr>
+                <td>DEVICE SUPPORT:</td>
+                <td>J (3-Button Joypad)</td>
+            </tr>
+            <tr>
+                <td>REGION CODES:</td>
+                <td>JUE (Japan / USA / Europe)</td>
+            </tr>
+            <tr>
+                <td>TMSS SECURITY:</td>
+                <td class="highlight-tmss">"SEGA" LOCK PASSED</td>
+            </tr>
+            <tr>
+                <td>ROM STATUS:</td>
+                <td style="color: #ff9f43;">ASCII TEXT DUMP (TILE DATA)</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Painel Direito: Emulação Visual VDP (Video Display Processor) -->
+    <div class="panel">
+        <div class="panel-title">
+            <span>VDP SCREEN (320x224)</span>
+            <span id="palette-label">PALETTE: CARNAGE</span>
+        </div>
+        <div class="screen-wrapper">
+            <canvas id="vdpCanvas" width="320" height="224"></canvas>
+        </div>
+        <div class="controls">
+            <button id="btnBoot" class="active" onclick="setMode('boot')">1. TMSS BOOT</button>
+            <button id="btnTiles" onclick="setMode('tiles')">2. VRAM TILES</button>
+            <button id="btnPalette" onclick="cyclePalette()">3. CRAM PALETTE</button>
+        </div>
+    </div>
+
+    <!-- Painel Inferior: Estrutura de Dados Brutos -->
+    <div class="panel full-width">
+        <div class="panel-title">
+            <span>RAW DATA STREAM & TMSS STRING</span>
+            <span>OFFSET: 0x000100 - 0x000400</span>
+        </div>
+        <div class="hex-viewer" id="rawDump"><span class="highlight-sega">000100: SEGA GENESIS    </span>(C)T-81 1994.AUG
+<span class="highlight-title">000120: MAXIMUM CARNAGE                                 </span>
+<span class="highlight-title">000150: MAXIMUM CARNAGE                                 </span>
+000180: GM T-081256 00  [CHECKSUM: J6]  [I/O: J]
+0001F0: JUE             [REGION: WORLDWIDE]
+<span class="highlight-tmss">000200: DEVELOPED FOR USE ONLY WITH SEGA SYSTEMS. NTSC MEGA DRIVE / NTSC GENESIS / PAL AND FRENCH SECAM MEGA DRIVE</span>
+000300: [TILE PATTERN DATA - 4BPP PLANAR GRAPHICS]
+        3333333333333333 0Ą33 0ĖĖĄ0ĖŹ 3 µ 30°3 » 3 \ 0Ź\ 0Ģ 3 Ą
+        fffff< ccc66 kkkkk 6 cc6 6cc fff< 8p N¹ Ņ*Nł Ņ$
+        żŻŻ ŻŻß ŻŻß ŻŻś ˙˙ł ś™™ ß©™ ›ś™ ›ł™ © ™˙ ś › ˙ł› ū¹›
+        ĢĢĢüĪīīüīĢĢüģĢĢüģĢĢüģĢĢüģĢĢüģĢĢüģĢĢüīĢĢüĪīī ĢĢĢ</div>
+    </div>
+</div>
+
+<div class="status-bar">
+    Nota técnica: O arquivo fornecido contém caracteres convertidos de binário para texto (ASCII/ISO-8859). Os padrões gráficos acima são renderizados simulando o VDP (Video Display Processor) do Mega Drive.
+</div>
+
+<script>
+    const canvas = document.getElementById('vdpCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentMode = 'boot';
+    let paletteIndex = 0;
+    let frame = 0;
+
+    // Paletas de cores estilo CRAM do Mega Drive (9-bit RGB simulado)
+    const palettes = [
+        { name: 'CARNAGE', colors: ['#000000', '#4a000d', '#9e001c', '#d90429', '#ff4d6d', '#ffffff', '#2b2d42', '#8d99ae'] },
+        { name: 'SPIDER-MAN', colors: ['#000814', '#001d3d', '#003566', '#d90429', '#ef233c', '#ffffff', '#ffd60a', '#4cc9f0'] },
+        { name: 'VENOM', colors: ['#000000', '#121216', '#25252e', '#3f3f4e', '#6c6c80', '#ffffff', '#7209b7', '#4361ee'] }
+    ];
+
+    // Amostra de dados extraídos do seu dump para gerar padrões de tiles 8x8
+    const sampleData = "SEGA GENESIS (C)T-81 1994.AUG MAXIMUM CARNAGE GM T-081256 00 JUE 33333 >cc 8` >c c> 6f ~`~c c> >c`~cc> ?c ffffff< ccc66 kkkkk żŻŻ ŻŻß ś™™ ß©™ ĢĢĢüĪīīüīĢĢüģĢĢüģĢĢ";
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('btnBoot').classList.toggle('active', mode === 'boot');
+        document.getElementById('btnTiles').classList.toggle('active', mode === 'tiles');
+    }
+
+    function cyclePalette() {
+        paletteIndex = (paletteIndex + 1) % palettes.length;
+        document.getElementById('palette-label').innerText = `PALETTE: ${palettes[paletteIndex].name}`;
+    }
+
+    // Desenha a tela clássica de Boot TMSS ("PRODUCED BY OR UNDER LICENSE FROM SEGA ENTERPRISES LTD.")
+    function drawTMSSBoot() {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+
+        if (frame < 120) {
+            ctx.fillText('PRODUCED BY OR', 160, 95);
+            ctx.fillText('UNDER LICENSE FROM', 160, 112);
+            ctx.fillText('SEGA ENTERPRISES LTD.', 160, 129);
+        } else {
+            // Simula entrada do título Maximum Carnage
+            const pal = palettes[paletteIndex];
+            ctx.fillStyle = pal.colors[1];
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Efeito de teia / simbionte no fundo
+            ctx.strokeStyle = pal.colors[3];
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 320; i += 32) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(160 + Math.sin(frame * 0.03 + i) * 40, 112);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#000000';
+            ctx.font = '16px "Press Start 2P", monospace';
+            ctx.fillText('MAXIMUM', 162, 102);
+            ctx.fillText('CARNAGE', 162, 126);
+
+            ctx.fillStyle = pal.colors[3];
+            ctx.fillText('MAXIMUM', 160, 100);
+            ctx.fillText('CARNAGE', 160, 124);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '7px "Press Start 2P", monospace';
+            if (Math.floor(frame / 30) % 2 === 0) {
+                ctx.fillText('PRESS START BUTTON', 160, 175);
+            }
+            ctx.fillText('(C) 1994 LJN / MARVEL', 160, 205);
+        }
+    }
+
+    // Decodifica os bytes do texto colado como matrizes de pixels 8x8 (estilo VRAM Tile Viewer)
+    function drawVRAMTiles() {
+        const pal = palettes[paletteIndex].colors;
+        ctx.fillStyle = pal[0];
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const tileSize = 8;
+        const cols = canvas.width / tileSize; // 40 tiles
+        const rows = canvas.height / tileSize; // 28 tiles
+
+        let charIdx = Math.floor(frame / 4) % sampleData.length;
+
+        for (let ty = 0; ty < rows; ty++) {
+            for (let tx = 0; tx < cols; tx++) {
+                const code = sampleData.charCodeAt(charIdx % sampleData.length);
+                charIdx++;
+
+                // Renderiza cada pixel do tile 8x8 baseado nos bits do caractere
+                for (let py = 0; py < 8; py++) {
+                    for (let px = 0; px < 8; px++) {
+                        const bitShift = (px + py) % 8;
+                        const colorIdx = ((code >> bitShift) ^ (tx + ty)) & 0x07;
+                        ctx.fillStyle = pal[colorIdx];
+                        ctx.fillRect(tx * 8 + px, ty * 8 + py, 1, 1);
+                    }
+                }
+            }
+        }
+    }
+
+    function loop() {
+        frame++;
+        if (currentMode === 'boot') {
+            drawTMSSBoot();
+        } else {
+            drawVRAMTiles();
+        }
+        requestAnimationFrame(loop);
+    }
+
+    loop();
+</script>
+
+</body>
+</html>
